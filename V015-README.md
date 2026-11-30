@@ -1,0 +1,1 @@
+V0.15 dashboard update. Replace matching files only. Quick Scan is inventory, not deleted-file recovery. Dark appearance applies to dashboard only. Progress is determinate only when engine reports a percentage. Existing Java engines unchanged. Android compilation and device tests not performed.
