@@ -1,0 +1,3 @@
+package com.ds.recovery;
+import java.io.*;import java.nio.file.*;
+public class RecoveryIndexTest {public static void main(String[] args)throws Exception{Path d=Files.createTempDirectory("index-test");try{File a=Files.write(d.resolve("a"),new byte[]{1,2}).toFile(),b=Files.write(d.resolve("b"),new byte[]{1,2}).toFile(),c=Files.write(d.resolve("c"),new byte[]{3,4}).toFile();if(!RecoveryIndex.hash(a).equals(RecoveryIndex.hash(b))||RecoveryIndex.hash(a).equals(RecoveryIndex.hash(c))||RecoveryIndex.duplicates(new File[]{a,b,c}).size()!=1)throw new AssertionError();System.out.println("SHA-256 duplicate test passed");}finally{for(File f:d.toFile().listFiles())f.delete();d.toFile().delete();}}}
