@@ -1,0 +1,1 @@
+Overlay on V0.18. GIF87a/GIF89a carving with structural block validation and stricter BMP header screening. GIF LZW payload is not decoded; repeated trailer-like bytes can slow scanning. Single active candidate can miss overlapping signatures. No quality score or fragmented reconstruction. Host tests only; Android build/device tests pending. Keep existing workflow.
