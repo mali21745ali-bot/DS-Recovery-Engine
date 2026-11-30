@@ -2,6 +2,27 @@ package com.ds.recovery;
 import java.io.*;
 import java.util.zip.CRC32;
 public final class Validation {
+ // Return next boundary, 0 when another header is needed, -1 when complete/invalid.
+ public static long nextBox(File f)throws IOException {
+  try(RandomAccessFile r=new RandomAccessFile(f,"r")){
+   long pos=0;boolean moov=false,mdat=false;while(pos<r.length()){
+    if(r.length()-pos<8)return pos+8;r.seek(pos);long n=Integer.toUnsignedLong(r.readInt());int t=r.readInt();
+    if(n<8||n>256L*1024*1024||pos+n>256L*1024*1024)return -1;
+    if(pos==0&&(t!=0x66747970||n<16))return -1;
+    if(pos+n>r.length())return pos+n;
+    if(t==0x6d6f6f76&&n>8)moov=true;if(t==0x6d646174&&n>8)mdat=true;pos+=n;
+   }return moov&&mdat?-1:0;
+  }
+ }
+ public static boolean mp4(File f)throws IOException {
+  try(RandomAccessFile r=new RandomAccessFile(f,"r")){
+   long pos=0;boolean moov=false,mdat=false;while(pos<r.length()){
+    if(r.length()-pos<8)return false;r.seek(pos);long n=Integer.toUnsignedLong(r.readInt());int t=r.readInt();
+    if(n<8||n>r.length()-pos)return false;if(pos==0&&(t!=0x66747970||n<16))return false;
+    if(t==0x6d6f6f76&&n>8)moov=true;if(t==0x6d646174&&n>8)mdat=true;pos+=n;
+   }return moov&&mdat;
+  }
+ }
  public static boolean riff(File f,String ext)throws IOException {
   try(RandomAccessFile r=new RandomAccessFile(f,"r")){
    if(r.readInt()!=0x52494646||8L+Integer.toUnsignedLong(Integer.reverseBytes(r.readInt()))!=r.length())return false;

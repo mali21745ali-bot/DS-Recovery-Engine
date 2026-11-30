@@ -16,8 +16,14 @@ public final class Carver {
     byte v=buf[i]; ring[pos%ring.length]=v; pos++; if(pos>1000000000)pos=16+pos%16; total++;
     if(dest==null){byte[] head=null; if(ends(ring,pos,JPG)){head=JPG;end=JEND;ext="jpg";}else if(ends(ring,pos,PNG)){head=PNG;end=PEND;ext="png";}else if(ends(ring,pos,PDF)){head=PDF;end=DEND;ext="pdf";}
      else if(pos>=12){byte[] h=new byte[12];for(int k=0;k<12;k++)h[k]=ring[(pos-12+k)%ring.length];long length=8L+(h[4]&255L)+((h[5]&255L)<<8)+((h[6]&255L)<<16)+((h[7]&255L)<<24);if(h[0]==82&&h[1]==73&&h[2]==70&&h[3]==70&&length>=44&&length<=256L*1024*1024){String kind=new String(h,8,4,java.nio.charset.StandardCharsets.US_ASCII);if(kind.equals("WAVE")||kind.equals("AVI ")){head=h;end=null;ext=kind.equals("WAVE")?"wav":"avi";expected=length;}}}
+     if(head==null && pos>=8){
+      byte[] h8=new byte[8]; for(int k=0;k<8;k++)h8[k]=ring[(pos-8+k)%ring.length];
+      long length=0;for(int k=0;k<4;k++)length=(length<<8)|(h8[k]&255L);
+      if(h8[4]==102&&h8[5]==116&&h8[6]==121&&h8[7]==112&&length>=16&&length<=4096&&length%4==0){head=h8;ext="mp4";end=null;expected=length;}
+     }
      if(head!=null){if(end!=null)expected=0;tmp=File.createTempFile("candidate-",".part",out);dest=new BufferedOutputStream(new FileOutputStream(tmp));dest.write(head);size=head.length;}
-    }else{dest.write(v);size++;if(expected>0?size==expected:ends(ring,pos,end)){dest.close();dest=null;if((ext.equals("png")&&!Validation.png(tmp))||(expected>0&&!Validation.riff(tmp,ext))){tmp.delete();tmp=null;continue;}File target=new File(out,"carved-"+(total-size)+"-"+UUID.randomUUID()+"."+ext);if(!tmp.renameTo(target))throw new IOException("Cannot finalize candidate");tmp=null;found++;}else if(size>(expected>0?expected:64L*1024*1024)){dest.close();dest=null;tmp.delete();tmp=null;}}
+    }else{dest.write(v);size++;if(expected>0?size==expected:ends(ring,pos,end)){if(ext.equals("mp4")){dest.flush();long next=Validation.nextBox(tmp);if(next==0){expected=size+8;continue;}if(next>size&&next<=256L*1024*1024){expected=next;continue;}}
+     dest.close();dest=null;if((ext.equals("png")&&!Validation.png(tmp))||(ext.equals("mp4")?!Validation.mp4(tmp):expected>0&&!Validation.riff(tmp,ext))){tmp.delete();tmp=null;continue;}File target=new File(out,"carved-"+(total-size)+"-"+UUID.randomUUID()+"."+ext);if(!tmp.renameTo(target))throw new IOException("Cannot finalize candidate");tmp=null;found++;}else if(size>(expected>0?expected:64L*1024*1024)){dest.close();dest=null;tmp.delete();tmp=null;}}
    }listener.progress(total,found);}
   }finally{if(dest!=null)dest.close();if(tmp!=null)tmp.delete();}return found;
  }
