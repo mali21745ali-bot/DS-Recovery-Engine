@@ -1,0 +1,3 @@
+import com.ds.recovery.Carver;
+import java.io.*;import java.nio.file.*;import java.util.zip.*;
+public class ExtraFormatsTest {public static void main(String[] args)throws Exception{ByteArrayOutputStream b=new ByteArrayOutputStream();try(ZipOutputStream z=new ZipOutputStream(b)){for(String name:new String[]{"[Content_Types].xml","word/document.xml"}){z.putNextEntry(new ZipEntry(name));z.write("test".getBytes());z.closeEntry();}}File out=Files.createTempDirectory("carve").toFile();int n=Carver.scan(new ByteArrayInputStream(b.toByteArray()),out,()->false,(x,y)->{});if(n!=1||!out.list()[0].endsWith(".docx"))throw new AssertionError();System.out.println("ZIP/OOXML carving passed");}}
