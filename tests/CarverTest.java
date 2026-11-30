@@ -1,0 +1,2 @@
+import com.ds.recovery.Carver;import java.io.*;import java.nio.file.*;
+public class CarverTest{public static void main(String[] a)throws Exception{File dir=Files.createTempDirectory("carve").toFile();byte[] data={0,1,(byte)255,(byte)216,(byte)255,1,2,(byte)255,(byte)217,0,37,80,68,70,45,49,37,37,69,79,70};int n=Carver.scan(new ByteArrayInputStream(data),dir,()->false,(b,c)->{});if(n!=2||dir.list().length!=2)throw new AssertionError();System.out.println("PASS: two synthetic signature candidates extracted");}}
