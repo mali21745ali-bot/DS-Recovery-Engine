@@ -2,6 +2,42 @@ package com.ds.recovery;
 import java.io.*;
 import java.util.zip.CRC32;
 public final class Validation {
+ // Structural JPEG check: parse marker lengths, require a frame and scan.
+ public static boolean jpeg(File f)throws IOException {
+  try(RandomAccessFile r=new RandomAccessFile(f,"r")){
+   if(r.readUnsignedShort()!=0xffd8)return false;
+   boolean frame=false,scan=false,entropy=false;
+   while(r.getFilePointer()<r.length()){
+    int a=r.readUnsignedByte(); if(a!=255){if(entropy)continue;return false;}
+    int m;do{m=r.readUnsignedByte();}while(m==255);
+    if(entropy&&(m==0||(m>=208&&m<=215)))continue;
+    if(m==217)return frame&&scan&&r.getFilePointer()==r.length();
+    if(m==0||m==216||(m>=208&&m<=215))return false;
+    entropy=false;if(m==1)continue;
+    int n=r.readUnsignedShort();long start=r.getFilePointer();
+    if(n<2||n-2>r.length()-start)return false;
+    if(m>=192&&m<=207&&m!=196&&m!=200&&m!=204){
+     if(n<11)return false;r.readUnsignedByte();int h=r.readUnsignedShort(),w=r.readUnsignedShort(),c=r.readUnsignedByte();
+     if(w==0||h==0||c==0||n!=8+3*c)return false;frame=true;
+    }
+    if(m==218){if(!frame||n<8)return false;int c=r.readUnsignedByte();if(c==0||n!=6+2*c)return false;scan=true;entropy=true;}
+    r.seek(start+n-2);
+   }return false;
+  }catch(EOFException e){return false;}
+ }
+ // Conservative PDF candidate check, not a full PDF parser.
+ public static boolean pdf(File f)throws IOException {
+  try(RandomAccessFile r=new RandomAccessFile(f,"r")){
+   if(r.length()<24)return false;String header=r.readLine();
+   if(header==null||!header.matches("%PDF-[12]\\.[0-9]"))return false;
+   int n=(int)Math.min(r.length(),4096);byte[] tail=new byte[n];r.seek(r.length()-n);r.readFully(tail);
+   String t=new String(tail,java.nio.charset.StandardCharsets.ISO_8859_1);
+   java.util.regex.Matcher m=java.util.regex.Pattern.compile("startxref\\s+([0-9]+)\\s+%%EOF$").matcher(t);
+   if(!m.find())return false;long off;try{off=Long.parseLong(m.group(1));}catch(NumberFormatException e){return false;}
+   if(off<0||off>=r.length()-5)return false;r.seek(off);byte[] b=new byte[(int)Math.min(128,r.length()-off)];r.readFully(b);
+   String x=new String(b,java.nio.charset.StandardCharsets.ISO_8859_1);return x.startsWith("xref")||x.matches("(?s)[0-9]+\\s+[0-9]+\\s+obj\\b.*");
+  }
+ }
  public static boolean quickTime(File f)throws IOException {try(RandomAccessFile r=new RandomAccessFile(f,"r")){return r.length()>=12&&r.readInt()>=16&&r.readInt()==0x66747970&&r.readInt()==0x71742020;}}
  // MPEG-1 Layer III and AAC ADTS only; reject reserved/free-format headers.
  public static int audioFrame(int a,int b,int c,int d,int e,int f,int g,String kind){
