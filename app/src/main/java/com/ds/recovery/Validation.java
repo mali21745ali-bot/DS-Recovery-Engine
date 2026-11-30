@@ -2,6 +2,15 @@ package com.ds.recovery;
 import java.io.*;
 import java.util.zip.CRC32;
 public final class Validation {
+ public static boolean quickTime(File f)throws IOException {try(RandomAccessFile r=new RandomAccessFile(f,"r")){return r.length()>=12&&r.readInt()>=16&&r.readInt()==0x66747970&&r.readInt()==0x71742020;}}
+ // MPEG-1 Layer III and AAC ADTS only; reject reserved/free-format headers.
+ public static int audioFrame(int a,int b,int c,int d,int e,int f,int g,String kind){
+  if(a!=255)return -1;
+  if(kind.equals("aac")){if((b&0xf6)!=0xf0||((c>>2)&15)>12)return -1;int n=((d&3)<<11)|(e<<3)|(f>>5);return n>9?n:-1;}
+  if((b&0xfe)!=0xfa)return -1;int rate=(c>>2)&3,br=c>>4;if(rate==3||br==0||br==15)return -1;
+  int[] rates={44100,48000,32000}, kb={0,32,40,48,56,64,80,96,112,128,160,192,224,256,320};return 144000*kb[br]/rates[rate]+((c>>1)&1);
+ }
+
  // Return next boundary, 0 when another header is needed, -1 when complete/invalid.
  public static long nextBox(File f)throws IOException {
   try(RandomAccessFile r=new RandomAccessFile(f,"r")){
