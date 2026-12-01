@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(dsrecovery LANGUAGES CXX)
+add_library(dsrecovery SHARED engine.cpp)
+target_compile_features(dsrecovery PRIVATE cxx_std_17)
+target_compile_options(dsrecovery PRIVATE -Wall -Wextra)
