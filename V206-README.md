@@ -1,0 +1,3 @@
+# V2.0.6 multimedia repair
+Android dashboard: Media repair (MP4 remux). Uses Android MediaExtractor/MediaMuxer, not FFmpeg. Supports readable AVC/HEVC/AAC tracks with monotonic timestamps; does not reconstruct missing samples or MP4 metadata. Output is an unverified candidate. Source remains unchanged. Stop scan cancels between samples. Android build/device tests pending.
+Desktop: install FFmpeg and Python 3, run `python multimedia/repair.py input.mp4 output.mkv`. Stream copy only; incompatible containers or unreadable input may fail. FFmpeg is not bundled in APK. Existing workflow unchanged. Prefer separate physical destination for recovery.

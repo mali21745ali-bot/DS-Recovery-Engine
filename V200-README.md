@@ -1,0 +1,6 @@
+# DS Recovery 2.0 — native foundation, not production final
+Complete source based on uploaded V1 repository. Existing Java carving, UI and WhatsApp discovery retained. New Native signature scan reads a user-selected document via SAF and counts JPEG, PNG, PDF, GIF, ZIP and SQLite signatures using C++ JNI. It does not extract files; use existing Disk image scan for Java carving. Hits are not proof of deleted data. Native scan is bounded by chunk size and supports cancellation between chunks. No filesystem recovery, FFmpeg repair, deleted SQLite records, encrypted WhatsApp recovery or fragmented reconstruction added. Existing Java UI retained rather than rewriting in Compose.
+
+Build: upload all files including .github/workflows/build.yml to a separate repository or branch. Workflow now installs pinned NDK and CMake. Run Actions > Build Android APK. Android build and device tests have not been performed here; debug APK is not a production signed release. Host tests are in V200-TEST-RESULTS.txt; run bash tests/run-native-host-test.sh and bash tests/run-engine-tests.sh on Linux with JDK and g++.
+
+Do not install on a device containing important deleted data; use a separate device and read-only disk image. Android encryption and TRIM can prevent recovery.

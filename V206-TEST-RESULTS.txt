@@ -1,0 +1,58 @@
+=== AudioTest ===
+mp3 frame carving passed
+aac frame carving passed
+=== ExtraFormatsTest ===
+ZIP/OOXML carving passed
+=== MovTest ===
+MOV synthetic box test passed
+=== Mp4Test ===
+MP4 synthetic box test passed
+=== RiffTest ===
+WAV carving passed
+=== ValidationTest ===
+6 validation and carving checks passed
+=== com.ds.recovery.RawScanTest ===
+3 RAW stream tests passed
+=== com.ds.recovery.RecoveryIndexTest ===
+SHA-256 duplicate test passed
+=== com.ds.recovery.CancelIndexTest ===
+Cancellation checks passed
+=== com.ds.recovery.WhatsAppFilesTest ===
+9 classification cases passed
+=== EngineRegressionTest ===
+PASS: 64 MiB stream, signature across chunk boundary
+PASS: byte-exact JPEG recovery
+PASS: final byte progress
+Host throughput 49.17 MiB/s
+PASS: invalid JPEG rejected
+PASS: truncated JPEG rejected
+PASS: no leftover partial files
+PASS: pre-cancelled scan
+=== GifTest ===
+GIF exact match and truncated rejection passed
+=== com.ds.recovery.FatRecoveryTest ===
+PASS: contiguous candidate, cancellation, allocated cluster rejection
+=== com.ds.recovery.Ext4RecoveryTest ===
+PASS: synthetic EXT4 exact extraction, cancellation, allocated block rejection
+=== com.ds.recovery.F2fsAnalysisTest ===
+F2FS backup superblock, cancellation and truncated image checks passed
+=== com.ds.recovery.FragmentTest ===
+PASS: depth-one extent reconstruction, exact bytes, overlap rejection
+Engine suite exit: 0
+Native JNI index: boundary and cancellation passed
+Native suite exit: 0
+{
+    "programs": [
+
+    ],
+    "stream_groups": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "aac"
+        }
+    ]
+}
+Remux candidate created; verify playback.
+Desktop FFmpeg synthetic audio remux and decode: PASS

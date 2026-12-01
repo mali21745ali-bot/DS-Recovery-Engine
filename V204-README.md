@@ -1,0 +1,2 @@
+# 2.0.4
+F2FS volume geometry inspection via dashboard. Reads primary or backup superblock and reports checkpoint, SIT, NAT, SSA and main area addresses. Does not parse those tables, verify checksums, or extract deleted files. Uses a temporary local copy of the selected volume image; requires sufficient free space. Use a separate device for evidence preservation. Host synthetic tests only; Android build and real F2FS testing pending. Existing workflow unchanged.
